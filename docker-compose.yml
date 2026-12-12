@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_PID: Express            # free edition that is licensed for production use
+      MSSQL_PID: Express           
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
       MSSQL_MEMORY_LIMIT_MB: "1536"
     volumes: [mssql_data:/var/opt/mssql]
@@ -29,7 +29,7 @@ services:
     depends_on: [mysql, mssql]
     volumes: [api_data:/data]
     expose: ["8000"]
-    ports: ["127.0.0.1:8000:8000"]   # local testing only; public traffic goes through Caddy
+    ports: ["127.0.0.1:8000:8000"]  
 
   caddy:
     image: caddy:2
