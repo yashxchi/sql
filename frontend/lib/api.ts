@@ -8,7 +8,7 @@ export interface Table { name: string; columns: Column[] }
 export interface DbInfo { name: string; tables: Table[] }
 export interface SchemaResponse { current: string | null; databases: DbInfo[] }
 
-const DEFAULT_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/$/, "");
+const DEFAULT_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 function apiBase(): string {
   if (typeof window === "undefined") return DEFAULT_BASE;
   const params = new URLSearchParams(window.location.search);
