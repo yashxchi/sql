@@ -19,3 +19,5 @@ MAX_CONCURRENT = int(os.environ.get("MAX_CONCURRENT_QUERIES", "20"))
 SESSION_TTL_HOURS = float(os.environ.get("SESSION_TTL_HOURS", "24"))
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 MAX_DATABASES = int(os.environ.get("MAX_DATABASES", "5"))  # databases each student may own per engine
+
+ENABLED_ENGINES = [e.strip().lower() for e in os.environ.get("ENABLED_ENGINES", "mysql,mssql").split(",") if e.strip()]
