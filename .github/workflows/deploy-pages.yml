@@ -38,6 +38,7 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /sql
+          NEXT_PUBLIC_API_URL: https://sqllab-api.onrender.com
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
