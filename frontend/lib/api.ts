@@ -8,7 +8,22 @@ export interface Table { name: string; columns: Column[] }
 export interface DbInfo { name: string; tables: Table[] }
 export interface SchemaResponse { current: string | null; databases: DbInfo[] }
 
-const BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const DEFAULT_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/$/, "");
+function apiBase(): string {
+  if (typeof window === "undefined") return DEFAULT_BASE;
+  const params = new URLSearchParams(window.location.search);
+  const supplied = params.get("api");
+  if (supplied) {
+    try {
+      const u = new URL(supplied);
+      if (u.protocol === "https:" && (u.hostname.endsWith(".trycloudflare.com") || u.hostname === "localhost")) {
+        localStorage.setItem("sqllab.apiBase", u.origin);
+        return u.origin;
+      }
+    } catch { /* ignore malformed shared links */ }
+  }
+  return localStorage.getItem("sqllab.apiBase") || DEFAULT_BASE;
+}
 const KEY = "sqllab.session";
 let memToken: string | null = null;
 
@@ -22,7 +37,7 @@ function saveToken(t: string | null) {
 async function ensureToken(): Promise<string> {
   const have = readToken();
   if (have) return have;
-  const r = await fetch(`${BASE}/api/session`, { method: "POST" });
+  const r = await fetch(`${apiBase()}/api/session`, { method: "POST" });
   if (!r.ok) throw new Error("Could not start a session.");
   const { token } = await r.json();
   saveToken(token);
@@ -32,7 +47,7 @@ async function ensureToken(): Promise<string> {
 async function call<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, {
+    res = await fetch(`${apiBase()}${path}`, {
       ...init,
       headers: { "Content-Type": "application/json", "X-Session": await ensureToken() },
     });
