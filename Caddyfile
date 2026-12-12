@@ -1,0 +1,4 @@
+# Automatic HTTPS for the API. Set API_DOMAIN in .env (e.g. api.example.com).
+{$API_DOMAIN} {
+	reverse_proxy api:8000
+}
