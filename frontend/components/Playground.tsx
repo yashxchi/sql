@@ -17,7 +17,7 @@ const DEFAULT_SQL = "SELECT * FROM Employees;";
 type Pane = "editor" | "results";
 
 export default function Playground() {
-  const [engine, setEngine] = useState<Engine>("mssql");
+  const [engine, setEngine] = useState<Engine>("mysql");
   const [dbs, setDbs] = useState<DbInfo[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,7 @@ export default function Playground() {
 
   useEffect(() => {
     const saved = localStorage.getItem("sqllab.engine");
-    if (saved === "mysql" || saved === "mssql") setEngine(saved);
+    if (saved === "mysql") setEngine(saved);
     const mq = window.matchMedia("(max-width: 899px)");
     const on = () => setMobile(mq.matches);
     on();
@@ -137,8 +137,7 @@ export default function Playground() {
         <button className="btn icon menu" aria-label="Toggle Database Explorer" onClick={() => setDrawer((d) => !d)}>☰</button>
         <div className="brand">SQLLab<span className="by">by YASHXCHI</span></div>
         <select className="engine" value={engine} onChange={(e) => switchEngine(e.target.value as Engine)} aria-label="Database engine">
-          <option value="mssql">SQL Server (T-SQL)</option>
-          <option value="mysql">MySQL</option>
+          <option value="mysql">MySQL-compatible</option>
         </select>
         <div className="actions desk">
           <button className="btn run" onClick={run} disabled={running || loading}>{running ? "Running…" : hasSelection ? "▶ Run selection" : "▶ Run"}</button>
@@ -188,7 +187,7 @@ export default function Playground() {
         <button className="btn" onClick={reset} disabled={loading}>Reset</button>
       </div>
       <footer className="status">
-        <span>{engine === "mssql" ? "Microsoft SQL Server" : "MySQL"} · {current ?? "no database selected"}</span>
+        <span>{engine === "mssql" ? "Microsoft SQL Server" : "MySQL-compatible"} · {current ?? "no database selected"}</span>
         <span>SQLLab © YASHXCHI</span>
       </footer>
     </div>
