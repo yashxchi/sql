@@ -134,16 +134,14 @@ class EngineIn(BaseModel):
     engine: Engine
 
 
+
 @app.get("/api/health")
 def health():
-    status = {}
-    for name, eng in ENGINES.items():
-        try:
-            eng._admin().close()
-            status[name] = True
-        except Exception:
-            status[name] = False
-    return {"app": "SQLLab by YASHXCHI", **status}
+    return {
+        "ok": True,
+        "app": "SQLLab by YASHXCHI",
+        "status": "running"
+    }
 
 
 @app.post("/api/session")
