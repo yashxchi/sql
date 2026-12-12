@@ -69,3 +69,30 @@ th.rn{z-index:2}
 }
 .pad2{padding:2px 0 4px 34px}.tblBtn.cur{color:#9cdcfe;font-weight:600}.lvl2{margin-left:14px}
 code{background:#333;padding:1px 4px;border-radius:3px}
+
+
+/* Mobile usability refinements */
+.selectionHint{display:none}
+@media (max-width:899px){
+  .topbar{min-height:52px;gap:8px;padding:6px 8px}
+  .brand{font-size:15px}
+  .engine{max-width:min(58vw,250px);min-height:40px}
+  .btn{min-height:40px;padding:8px 12px}
+  .mbar{flex-wrap:wrap;gap:8px;padding:7px 8px calc(8px + env(safe-area-inset-bottom))}
+  .selectionHint{display:block;flex:0 0 100%;font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+  .mbar .btn{min-height:46px}
+  .mbar .big{min-width:0}
+  .rtabs button{min-height:42px;padding:8px 12px}
+  .rstat{font-size:11px;padding:0 8px}
+  .rbody{overscroll-behavior:contain}
+  .tableWrap{max-width:100%;overflow-x:auto}
+  .msgs{overflow-wrap:anywhere}
+  .explorerWrap{top:52px}
+}
+@media (max-width:380px){
+  .brand{font-size:14px}
+  .engine{max-width:54vw;font-size:12px;padding:6px}
+  .mbar .btn{padding:7px 8px;font-size:13px}
+  .rtabs button{padding:7px 9px;font-size:13px}
+  .rstat{font-size:10px}
+}
