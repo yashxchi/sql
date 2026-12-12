@@ -28,6 +28,7 @@ export default function Playground() {
   const [rtab, setRtab] = useState<ResultTab>("results");
   const [drawer, setDrawer] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
 
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const runRef = useRef<() => void>(() => {});
@@ -92,6 +93,10 @@ export default function Playground() {
 
   const onMount: OnMount = (editor, monaco: Monaco) => {
     editorRef.current = editor;
+    editor.onDidChangeCursorSelection(() => {
+      const selection = editor.getSelection();
+      setHasSelection(Boolean(selection && !selection.isEmpty()));
+    });
     editor.setValue(localStorage.getItem("sqllab.sql") || DEFAULT_SQL);
     editor.onDidChangeModelContent(() => localStorage.setItem("sqllab.sql", editor.getValue()));
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current());
@@ -136,7 +141,7 @@ export default function Playground() {
           <option value="mysql">MySQL</option>
         </select>
         <div className="actions desk">
-          <button className="btn run" onClick={run} disabled={running || loading}>{running ? "Running…" : "▶ Run"}</button>
+          <button className="btn run" onClick={run} disabled={running || loading}>{running ? "Running…" : hasSelection ? "▶ Run selection" : "▶ Run"}</button>
           <button className="btn" onClick={clear}>Clear</button>
           <button className="btn" onClick={reset} disabled={loading}>Reset all</button>
         </div>
@@ -179,7 +184,7 @@ export default function Playground() {
 
       <div className="mbar">
         <button className="btn" onClick={clear}>Clear</button>
-        <button className="btn run big" onClick={run} disabled={running || loading}>{running ? "Running…" : "▶ Run"}</button>
+        <button className="btn run big" onClick={run} disabled={running || loading}>{running ? "Running…" : hasSelection ? "▶ Run selection" : "▶ Run"}</button>
         <button className="btn" onClick={reset} disabled={loading}>Reset</button>
       </div>
       <footer className="status">
