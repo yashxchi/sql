@@ -83,9 +83,14 @@ async def lifespan(_):
     yield
 
 
-app = FastAPI(title="SQLLab API — by YASHXCHI", lifespan=lifespan, docs_url=None, redoc_url=None)
-app.add_middleware(CORSMiddleware, allow_origins=C.ALLOWED_ORIGINS, allow_methods=["GET", "POST"],
-                   allow_headers=["Content-Type", "X-Session"])
+
+app = FastAPI(
+    title="SQLLab API — by YASHXCHI",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
 
 
 @app.middleware("http")
