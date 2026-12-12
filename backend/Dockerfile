@@ -11,5 +11,4 @@ RUN pip install -r requirements.txt
 COPY app ./app
 RUN useradd -r -u 10001 sqllab && mkdir /data && chown sqllab /data
 USER sqllab
-# One worker on purpose: per-student locks and the concurrency limit live in process memory.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
