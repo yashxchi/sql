@@ -19,6 +19,11 @@ from .engines import ENGINES, default_ctx
 
 Engine = Literal["mysql", "mssql"]
 
+
+def _require_engine(engine: str):
+    if engine not in C.ENABLED_ENGINES:
+        raise HTTPException(503, f"{engine.upper()} is disabled on this SQLLab server.")
+
 # ---- tiny session registry (which student DBs exist, when last used) -------------------------
 os.makedirs(C.DATA_DIR, exist_ok=True)
 _db = sqlite3.connect(os.path.join(C.DATA_DIR, "sessions.db"), check_same_thread=False)
@@ -75,10 +80,11 @@ def _cleanup_loop():
 
 @asynccontextmanager
 async def lifespan(_):
-    try:
-        ENGINES["mssql"].lock_down()
-    except Exception:
-        pass  # SQL Server may still be starting; harmless to skip
+    if "mssql" in C.ENABLED_ENGINES:
+        try:
+            ENGINES["mssql"].lock_down()
+        except Exception:
+            pass  # SQL Server may still be starting; harmless to skip
     threading.Thread(target=_cleanup_loop, daemon=True).start()
     yield
 
@@ -153,7 +159,9 @@ def health():
     return {
         "ok": True,
         "app": "SQLLab by YASHXCHI",
-        "status": "running"
+        "status": "running",
+        "engines": C.ENABLED_ENGINES,
+        "max_concurrent_queries": C.MAX_CONCURRENT
     }
 
 
@@ -165,6 +173,7 @@ def new_session():
 
 @app.get("/api/schema")
 def schema(engine: Engine, x_session: str | None = Header(None)):
+    _require_engine(engine)
     sid = sid_from(x_session)
     try:
         return _schema(engine, sid)
@@ -174,6 +183,7 @@ def schema(engine: Engine, x_session: str | None = Header(None)):
 
 @app.post("/api/query")
 def query(body: QueryIn, x_session: str | None = Header(None)):
+    _require_engine(body.engine)
     sid = sid_from(x_session)
     lock = _locks.setdefault((sid, body.engine), threading.Lock())
     if not lock.acquire(blocking=False):
@@ -200,6 +210,7 @@ def query(body: QueryIn, x_session: str | None = Header(None)):
 
 @app.post("/api/reset")
 def reset(body: EngineIn, x_session: str | None = Header(None)):
+    _require_engine(body.engine)
     sid = sid_from(x_session)
     try:
         ENGINES[body.engine].drop(sid)
